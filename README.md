@@ -14,10 +14,10 @@ A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), th
 ## Install
 
 ```bat
-nkcmd pm add cdrom.nkpkg
+nkcmd pm add cdrom
 ```
 
-`cdrom.nkpkg` is built by `build.cmd` (see below).
+From a local file instead of the index: `nkcmd pm add cdrom.nkpkg` (built by `build.cmd`, see below, or downloaded from the releases).
 
 ## Use
 
@@ -62,6 +62,10 @@ tests\test-cdrom.cmd      :: errorlevel = failed checks
 ```
 
 Both use `nkcmd.cmd` from the `NKCMD` variable or from the nkcmd repository next to this one.
+
+## Release
+
+`.github/workflows/release.yml` tests and builds on every push to `main`. When the version in the table above has no release yet, it creates `v<version>` with `cdrom.nkpkg` and `SHA256SUMS` and tells the nkcmd index (optional secret `NKCMD_DISPATCH_TOKEN`; without it the index finds the release within 15 minutes). The repository carries the topic `nkcmd-package`.
 
 ## License
 

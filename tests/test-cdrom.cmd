@@ -41,7 +41,7 @@
 
 @echo # %CHECKS% checks, %FAILS% failed
 @rmdir /s /q "%T%" 2>NUL
-@endlocal&@"%WinDir%\System32\cmd.exe" /D /C exit /b %FAILS%
+@endlocal&@exit /b %FAILS%
 @goto :eof
 
 :rc
