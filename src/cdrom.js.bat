@@ -10,7 +10,7 @@
 var A = WScript.Arguments, fso = new ActiveXObject("Scripting.FileSystemObject");
 var BIT = {LOADED: 1, EMPTY: 2, OPEN: 4, DISABLED: 8, NOTCDROM: 16};
 var VERBS = {state: 1, eject: 1, close: 1, enable: 1, disable: 1};
-function say(s) { WScript.StdOut.WriteLine(s); }
+function say(s) { try { WScript.StdOut.WriteLine(s); } catch (e) { s = String(s); for (var j = 0; j < s.length; j++) { try { WScript.StdOut.Write(s.charAt(j)); } catch (x) { WScript.StdOut.Write("?"); } } WScript.StdOut.WriteLine(""); } }
 function warn(s) { WScript.StdErr.WriteLine("cdrom: " + s); }
 function help() {
   say("cdrom - CD/DVD drives (JScript build)");
