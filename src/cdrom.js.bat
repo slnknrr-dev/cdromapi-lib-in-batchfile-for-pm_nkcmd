@@ -1,4 +1,5 @@
 @if (@X)==(@Y) @end /* cdrom: CD/DVD drives. nkcmd package, JScript build, ABI 1..1
+@rem nkcmd-features: list state eject
 @if not defined NKCMD_VER (@echo cdrom - part of nkcmd. Install it with: nkcmd pm add cdrom.nkpkg>&2&@echo.>&2&@"%WinDir%\System32\cscript.exe" //nologo //E:JScript "%~f0" cdrom --help 1>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -1&@goto :eof)
 @set /a ".cdrom.bad=((NKCMD_VER-1)|(1-NKCMD_VER))>>31"
 @if not "%.cdrom.bad%" == "0" (@set ".cdrom.bad="&@echo cdrom: needs nkcmd ABI 1, this nkcmd has ABI %NKCMD_VER%>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -5&@goto :eof)
@@ -13,14 +14,13 @@ var VERBS = {state: 1, eject: 1, close: 1, enable: 1, disable: 1};
 function say(s) { try { WScript.StdOut.WriteLine(s); } catch (e) { s = String(s); for (var j = 0; j < s.length; j++) { try { WScript.StdOut.Write(s.charAt(j)); } catch (x) { WScript.StdOut.Write("?"); } } WScript.StdOut.WriteLine(""); } }
 function warn(s) { WScript.StdErr.WriteLine("cdrom: " + s); }
 function help() {
-  say("cdrom - CD/DVD drives (JScript build)");
+  say("cdrom - CD/DVD drives");
   say("  cdrom                         list drives, one D:\\ per line; errorlevel = count");
   say("  cdrom <drive...>              only those of the given drives that are CD/DVD; errorlevel = count");
   say("  cdrom [drive...] state        D:\\ LOADED|EMPTY|DISABLED|NOTCDROM; errorlevel = bit mask");
   say("                                LOADED=1 EMPTY=2 OPEN=4 DISABLED=8 NOTCDROM=16");
   say("  cdrom [drive...] eject        D:\\ OK|FAIL EJECT [REASON]; errorlevel = failures");
-  say("  cdrom [drive...] close        not in this build: FAIL CLOSE NOT_SUPPORTED");
-  say("  cdrom [drive...] enable|disable   not in this build: errorlevel -5");
+  say("  cdrom [drive...] close|disable|enable   in the PowerShell build (nkcmd passes them on)");
   say("  drive: d  d:  d:\\  D:\\    no drive = every CD/DVD drive");
   say("  api: nkcmd .cdrom.list [drive...]   nkcmd .cdrom.state [drive...]");
   say("  this build reports a drive with an open tray as EMPTY");
@@ -68,10 +68,8 @@ if (verb == null) {
   for (var i = 0; i < list.length; i++) if (isCd(list[i])) { say(list[i] + "\\"); n++; }
   WScript.Quit(n);
 }
-if (verb == "enable" || verb == "disable") {
-  warn(verb + " is not in this build; it needs the PowerShell build of cdrom");
-  WScript.Quit(-5);
-}
+// not in this build: -9 makes nkcmd pass the call to the next build (PowerShell)
+if (verb == "close" || verb == "enable" || verb == "disable") WScript.Quit(-9);
 var list = drives.length ? drives : cdroms();
 if (verb == "state") {
   var mask = 0;

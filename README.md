@@ -6,10 +6,10 @@
 | name | cdrom |
 | version | 0.1.0 |
 | category | hardware |
-| builds | js |
+| builds | js ps |
 | abi | 1 |
 
-A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file. It lists CD/DVD drives, reports their state and ejects them. It does nothing on its own: run it through `nkcmd`.
+Lists CD/DVD drives, reports their state, ejects and closes trays, and turns drives off and on. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Builds: JScript, PowerShell. nkcmd runs the build with more features first (`nkcmd pm ls` shows them); a command that build lacks goes to the other one, and `NKCMD_HOST=js` or `NKCMD_HOST=ps` puts that build first.
 
 ## Install
 
@@ -17,47 +17,37 @@ A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), th
 nkcmd pm add cdrom
 ```
 
-From a local file instead of the index: `nkcmd pm add cdrom.nkpkg` (built by `build.cmd`, see below, or downloaded from the releases).
+From a local file instead of the index: `nkcmd pm add cdrom.nkpkg` (built by `build.cmd` or downloaded from the releases).
 
 ## Use
 
 ```
-nkcmd cdrom                         list drives, one D:\ per line; errorlevel = count
-nkcmd cdrom <drive...>              only those of the given drives that are CD/DVD; errorlevel = count
-nkcmd cdrom [drive...] state        D:\ LOADED|EMPTY|DISABLED|NOTCDROM; errorlevel = bit mask
-nkcmd cdrom [drive...] eject        D:\ OK|FAIL EJECT [REASON]; errorlevel = failures
+nkcmd cdrom                          list drives, one D:\ per line; errorlevel = count
+nkcmd cdrom <drive...>               only those of the given drives that are CD/DVD; errorlevel = count
+nkcmd cdrom [drive...] state         D:\ LOADED|EMPTY|DISABLED|NOTCDROM; errorlevel = bit mask
+                                     LOADED=1 EMPTY=2 OPEN=4 DISABLED=8 NOTCDROM=16
+nkcmd cdrom [drive...] eject|close   D:\ OK|FAIL EJECT|CLOSE [REASON]; errorlevel = failures
+nkcmd cdrom [drive...] disable|enable   turns the device off or on (needs an elevated prompt)
+
+drive: d  d:  d:\  D:\    no drive = every CD/DVD drive (enable: every drive disabled by cdrom)
 ```
-
-A drive is written as `d`, `d:`, `d:\` or `D:\`; the output always uses `D:\`. Without drives, every CD/DVD drive is used.
-
-| errorlevel | meaning |
-|---|---|
-| list, filter | number of lines printed: `nkcmd cdrom d:` gives 1 if `D:` is a CD/DVD drive, else 0 |
-| `state` | bit mask of all printed states: LOADED=1, EMPTY=2, OPEN=4, DISABLED=8, NOTCDROM=16 |
-| `eject`, `close` | number of failed drives; 0 = all done |
-| below zero | an error of nkcmd or of the call: -1 bad arguments, -5 not in this build |
-
-From another batch file, call it with `call`:
 
 ```bat
 call nkcmd cdrom d:
 if errorlevel 1 echo D: is a CD/DVD drive
-
 for /f "tokens=1,2" %%a in ('nkcmd cdrom state') do echo %%a is %%b
 ```
 
-`for /f` does not pass on the errorlevel; read it from a direct `call`.
+Two builds: the JScript build lists, reports the state and ejects; the PowerShell build also closes trays (`IOCTL_STORAGE_LOAD_MEDIA`) and disables and enables the device (SetupAPI), so nkcmd prefers it. A disabled drive loses its letter: `disable` remembers the device under `HKCU\Software\nkcmd\cdrom`, `state` reports it as `DISABLED`, and `enable` turns it back on by that record. A drive with an open tray is reported as `EMPTY`: telling an open tray from an empty one needs SCSI commands that require administrator rights. A mounted ISO image is a CD/DVD drive for Windows, and `eject` unmounts it.
 
-## Limits of the JScript build
+The checks with a mounted ISO image run only with `NKTEST_ISO=1`.
 
-- A drive with an open tray is reported as `EMPTY`: Windows scripting does not tell an open tray from an empty one.
-- `close`, `enable` and `disable` need a PowerShell build that is not written yet: `close` reports `FAIL CLOSE NOT_SUPPORTED`, `enable` and `disable` exit with -5.
-- A mounted ISO image is a CD/DVD drive for Windows, and `eject` unmounts it.
+From another batch file, call it with `call nkcmd cdrom ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this Windows.
 
 ## Build and test
 
 ```bat
-build.cmd                 :: dist\cdrom.nkpkg, version from the table above
+build.cmd                 :: dist\cdrom.nkpkg from every src\cdrom.<host>.bat; version from the table above
 tests\test-cdrom.cmd      :: errorlevel = failed checks
 ```
 
