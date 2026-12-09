@@ -2,7 +2,7 @@
 # usage: powershell -File make-iso.ps1 <folder for the image>
 param([Parameter(Mandatory)][string]$Dir)
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $Dir 'isoroot'; $iso = Join-Path $Dir 'test.iso'
+$root = Join-Path $Dir 'isoroot'; $iso = Join-Path $Dir ('test-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.iso')
 New-Item -ItemType Directory $root -Force | Out-Null
 Set-Content (Join-Path $root 'readme.txt') 'nkcmd cdrom test'
 $image = New-Object -ComObject IMAPI2FS.MsftFileSystemImage

@@ -133,7 +133,11 @@ foreach ($d in $list) {
   switch ($verb) {
     'eject' {
       if (-not (IsCd $d)) { $why = 'NOTCDROM' }
-      else { try { $it = (New-Object -ComObject Shell.Application).NameSpace(17).ParseName("$d\"); if ($it) { $it.InvokeVerb('Eject') } else { $why = 'NO_SHELL_ITEM' } } catch { $why = 'ERROR' } }
+      else {
+        try { $it = (New-Object -ComObject Shell.Application).NameSpace(17).ParseName("$d\"); if ($it) { $it.InvokeVerb('Eject') } else { $why = 'NO_SHELL_ITEM' } } catch { $why = 'ERROR' }
+        # the verb works asynchronously: wait until the media is gone (a tray: not ready; an ISO: no drive)
+        if (-not $why) { $why = 'TIMEOUT'; for ($k = 0; $k -lt 25; $k++) { $x = DriveOf $d; if (-not $x -or -not $x.IsReady) { $why = ''; break }; Start-Sleep -Milliseconds 200 } }
+      }
     }
     'close' { if (-not (IsCd $d)) { $why = 'NOTCDROM' } else { Native; $e = [NkCdrom]::Ioctl($d, 0x2D480C); if ($e) { $why = Reason $e } } }
     'disable' {

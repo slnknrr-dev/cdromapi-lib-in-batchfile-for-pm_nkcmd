@@ -44,7 +44,9 @@ function eject(d) {
   var item = new ActiveXObject("Shell.Application").NameSpace(17).ParseName(d + "\\");
   if (!item) return "NO_SHELL_ITEM";
   item.InvokeVerb("Eject");
-  return "";
+  // the verb works asynchronously: stay alive until the media is gone (a tray: not ready; an ISO: no drive)
+  for (var t = 0; t < 25; t++) { if (!fso.DriveExists(d) || !fso.GetDrive(d).IsReady) return ""; WScript.Sleep(200); }
+  return "TIMEOUT";
 }
 
 var a = [], cmd = A.length ? A(0) : "cdrom", verb = null, drives = [], seen = {};

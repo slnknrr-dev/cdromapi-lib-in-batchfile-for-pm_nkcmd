@@ -65,7 +65,8 @@
 @call :rc 1 "ISO: LOADED"
 @call "%N%" cdrom %X%: eject >"%T%\o.txt"
 @call :first "%X%:\ OK EJECT" "ISO: eject unmounts it"
-@"%WinDir%\System32\ping.exe" -n 2 127.0.0.1 >NUL
+@rem the shell verb unmounts asynchronously: wait up to 10 seconds
+@for /l %%W in (1,1,10) do @(@if exist %X%:\ @"%WinDir%\System32\ping.exe" -n 2 127.0.0.1 >NUL)
 @call "%N%" cdrom %X%: >"%T%\o.txt"
 @call :rc 0 "ISO: the drive is gone"
 :cdrom.iso.done

@@ -9,7 +9,7 @@
 | builds | js ps |
 | abi | 1 |
 
-Lists CD/DVD drives, reports their state, ejects and closes trays, and turns drives off and on. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Builds: JScript, PowerShell. nkcmd runs the build with more features first (`nkcmd pm ls` shows them); a command that build lacks goes to the other one, and `NKCMD_HOST=js` or `NKCMD_HOST=ps` puts that build first.
+Lists CD/DVD drives, reports their state, ejects and closes trays, and turns drives off and on. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Builds: JScript, PowerShell. nkcmd runs the faster build first and passes a command it lacks to the other one; `--help` comes from the build with more features (`nkcmd pm ls` shows them). `NKCMD_HOST=js` or `NKCMD_HOST=ps` puts that build first.
 
 ## Install
 
